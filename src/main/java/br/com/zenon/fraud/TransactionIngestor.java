@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public class TransactionIngestor {
 
-    private static final int MAX_LIMIT = 50000;
+    private static final int MAX_LIMIT = 100000;
     private final List<Transaction> transactions;
 
     public TransactionIngestor(final String pathName) {
@@ -19,24 +19,19 @@ public class TransactionIngestor {
     }
 
     private List<Transaction> csvTransactionMapper(final String caminhoArquivo){
-        if (caminhoArquivo == null || caminhoArquivo.isBlank()) {
+        if (caminhoArquivo == null || caminhoArquivo.isBlank())
             throw new IllegalArgumentException("Caminho do arquivo não informado.");
-        }
 
         final List<Transaction> transactionList = new ArrayList<>();
-        try(BufferedReader reader = new BufferedReader(new FileReader(caminhoArquivo, StandardCharsets.UTF_8)))
-        {
+        try(BufferedReader reader = new BufferedReader(new FileReader(caminhoArquivo, StandardCharsets.UTF_8))) {
             reader.readLine();
 
             String line;
-            int count = 0;
-
-            while (count < MAX_LIMIT && (line = reader.readLine()) != null) {
+            while (transactionList.size() < MAX_LIMIT && (line = reader.readLine()) != null) {
                 if (line.isBlank())
                     continue;
 
                 montaTransaction(line).ifPresent(transactionList::add);
-                count++;
             }
 
         } catch (IOException exception) {
